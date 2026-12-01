@@ -8,7 +8,7 @@ import html from '@html-eslint/eslint-plugin';
 import stylistic from '@stylistic/eslint-plugin';
 import tailwindcss from 'eslint-plugin-better-tailwindcss';
 import { importX } from 'eslint-plugin-import-x';
-import jsxA11y from 'eslint-plugin-jsx-a11y';
+import jsxA11yx from 'eslint-plugin-jsx-a11y-x';
 import perfectionist from 'eslint-plugin-perfectionist';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import solidTsConfig from 'eslint-plugin-solid';
@@ -42,7 +42,7 @@ export default defineConfig(
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
       e18e.configs.recommended,
-      jsxA11y.flatConfigs.strict,
+      jsxA11yx.configs.strict,
       // TODO: drop this once eslint-plugin-solid types `meta` without `| undefined`.
       // @ts-expect-error Type 'undefined' is not assignable to type 'RulesMeta<string, unknown[], unknown>'.ts(2322)
       solidTsConfig.configs['v2-strict'],
@@ -55,7 +55,7 @@ export default defineConfig(
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
       parserOptions: {
-        ...jsxA11y.flatConfigs.strict.languageOptions,
+        ...jsxA11yx.configs.strict.languageOptions,
         ecmaFeatures: {
           jsx: true,
         },
