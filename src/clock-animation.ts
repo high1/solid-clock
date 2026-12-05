@@ -9,6 +9,8 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined'
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const DECIMAL_PRECISION = 4;
+
 export function createClockAnimation(
   time: ReturnType<typeof createTime>,
   duration = ANIMATION_DURATION,
@@ -92,9 +94,6 @@ export function createClockAnimation(
     },
   };
 }
-
-const DECIMAL_PRECISION = 4;
-
 /** Signed turn toward the new time in the chosen direction. */
 export function directionalDelta(
   from: number,

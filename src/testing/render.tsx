@@ -2,9 +2,13 @@
 import type { JSX } from '@solidjs/web';
 
 import { render as solidRender } from '@solidjs/web';
+import { afterEach } from 'vitest';
 import { utils } from 'vitest/browser';
 
 const containers = new Map<HTMLElement, () => void>();
+
+// Let each test leave a clean DOM behind, even if it forgot to unmount.
+afterEach(cleanup);
 
 export function cleanup() {
   for (const [container, dispose] of containers) {

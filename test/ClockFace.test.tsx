@@ -1,20 +1,30 @@
 import { describe, expect, test, vi } from 'vitest';
 
 import { ClockFace } from '#src/ClockFace';
-import { clockFaceId } from '#src/common';
+import { clockFaceId, clockLiveRegionId } from '#src/common';
 import { render } from '#src/testing/render';
 
 describe('<ClockFace />', () => {
   test('renders clock face', () => {
     const screen = render(() => <ClockFace />);
     expect(screen.getByTestId(clockFaceId)).toBeInTheDocument();
-    screen.unmount();
   });
+
+  test('renders live region announcing the time', () => {
+    const screen = render(() => <ClockFace />);
+    expect(screen.getByTestId(clockLiveRegionId)).toBeInTheDocument();
+    expect(screen.getByTestId(clockLiveRegionId)).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
+  });
+
   test('unmounts clock face', () => {
     const screen = render(() => <ClockFace />);
     screen.unmount();
     expect(screen.getByTestId(clockFaceId)).not.toBeInTheDocument();
   });
+
   test('cancels the animation frame on unmount', () => {
     const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame');
     const screen = render(() => <ClockFace />);
@@ -40,6 +50,5 @@ describe('<ClockFace /> zone selection', () => {
     await screen.getByText(expectedLabel).click();
 
     expect(trigger?.textContent ?? '').toContain(expectedLabel);
-    screen.unmount();
   });
 });

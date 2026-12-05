@@ -25,11 +25,11 @@ export const ThemeToggle = () => {
     if (currentSaved && (currentSaved === 'dark') === mq.matches)
       localStorage.removeItem('theme');
 
-    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+    const handleSystemThemeChange = (event: MediaQueryListEvent) => {
       if (!savedTheme()) {
-        setIsDark(e.matches);
-        document.documentElement.classList.toggle('dark', e.matches);
-        document.documentElement.classList.toggle('light', !e.matches);
+        setIsDark(event.matches);
+        document.documentElement.classList.toggle('dark', event.matches);
+        document.documentElement.classList.toggle('light', !event.matches);
       }
     };
 
@@ -65,6 +65,7 @@ export const ThemeToggle = () => {
       class="group relative flex cursor-pointer items-center justify-center rounded-full border border-zinc-200 text-zinc-600 block-10 inline-10 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100"
       onClick={toggleTheme}
       title={title()}
+      type="button"
     >
       <div class="relative block-5 inline-5 group-hover:rotate-10 motion-safe:transition-transform">
         <div

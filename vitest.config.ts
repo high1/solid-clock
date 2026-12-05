@@ -24,7 +24,7 @@ export default defineConfig(env =>
             statements: 100,
           },
         },
-        // Avoids the jsdom default (not installed); browser mode never uses it.
+        // Browser mode ignores the jsdom environment default.
         environment: 'node',
       },
     }),

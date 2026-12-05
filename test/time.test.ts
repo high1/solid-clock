@@ -8,7 +8,9 @@ import {
   subsecondFraction,
 } from '#src/common';
 import {
+  formatTime,
   getSecondsSinceMidnight,
+  getSecondsSinceMidnightIn,
   getTimeZone,
   getTimeZones,
   zonedParts,
@@ -218,5 +220,30 @@ describe('getTimeZone', () => {
   test('returns the runtime timezone as a string', () => {
     expect(typeof getTimeZone()).toBe('string');
     expect(getTimeZone().length).toBeGreaterThan(0);
+  });
+});
+
+describe('formatTime', () => {
+  test.each([
+    [0, '12:00:00'],
+    [14.9, '12:00:00'],
+    [15, '12:00:15'],
+    [12 * 3600, '12:00:00'],
+    [13 * 3600 + 42 * 60 + 10, '01:42:00'],
+    [23 * 3600 + 59 * 60 + 59, '11:59:45'],
+  ])('%s seconds since midnight -> %s', (seconds, expected) => {
+    expect(formatTime(seconds)).toBe(expected);
+  });
+});
+
+describe('getSecondsSinceMidnightIn', () => {
+  test.each([
+    ['midnight', Date.UTC(2020, 0, 1, 0, 0, 0, 0), 0],
+    ['one second past midnight', Date.UTC(2020, 0, 1, 0, 0, 1, 0), 1],
+    ['one minute past midnight', Date.UTC(2020, 0, 1, 0, 1, 0, 0), 60],
+    ['noon', Date.UTC(2020, 0, 1, 12, 0, 0, 0), 43_200],
+    ['last second of the day', Date.UTC(2020, 0, 1, 23, 59, 59, 0), 86_399],
+  ])('%s in UTC', (_name, timestamp, expected) => {
+    expect(getSecondsSinceMidnightIn(timestamp, 'UTC')).toBe(expected);
   });
 });

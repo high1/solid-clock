@@ -1,20 +1,29 @@
-import { createSignal, onSettled } from 'solid-js';
+import { createMemo, createSignal, onSettled } from 'solid-js';
 
 import { ClockHands } from '#src/ClockHands';
-import { clockFaceId } from '#src/common';
+import { clockFaceId, clockLiveRegionId } from '#src/common';
 import { Graduations } from '#src/Graduations';
 import { ThemeToggle } from '#src/ThemeToggle';
-import { getTimeZone, getTimeZones, startClock } from '#src/time';
+import {
+  formatTime,
+  getSecondsSinceMidnightIn,
+  getTimeZone,
+  getTimeZones,
+  now,
+  startClock,
+} from '#src/time';
 import { TimezonePicker } from '#src/TimezonePicker';
 import { getTestId } from '#src/utilities';
 
 export const ClockFace = () => {
-  const owner = Symbol();
-
-  onSettled(() => startClock(owner));
+  onSettled(() => startClock());
 
   const [currentZone, setCurrentZone] = createSignal(getTimeZone());
   const zones = getTimeZones();
+
+  const clock = createMemo(() =>
+    getSecondsSinceMidnightIn(now(), currentZone()));
+  const time = createMemo(() => formatTime(clock()));
 
   return (
     <div
@@ -53,10 +62,17 @@ export const ClockFace = () => {
           />
           <Graduations />
         </g>
-        <g class="translate-1/2">
+        <g aria-hidden="true" class="translate-1/2">
           <ClockHands zone={currentZone()} />
         </g>
       </svg>
+      <p
+        aria-live="polite"
+        class="sr-only"
+        data-testid={getTestId(clockLiveRegionId)}
+      >
+        {time()}
+      </p>
     </div>
   );
 };
