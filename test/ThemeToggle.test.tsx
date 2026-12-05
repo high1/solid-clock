@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'vitest';
 
-import { cleanup, render } from '#src/testing/render';
+import { render } from '#src/testing/render';
 import { ThemeToggle } from '#src/ThemeToggle';
 
 const MEDIA_QUERY = '(prefers-color-scheme: dark)';
@@ -41,7 +41,6 @@ function mockMediaQuery(initialMatches = false) {
 
 describe('<ThemeToggle />', () => {
   afterEach(() => {
-    cleanup();
     localStorage.removeItem('theme');
     document.documentElement.classList.remove('dark', 'light');
   });

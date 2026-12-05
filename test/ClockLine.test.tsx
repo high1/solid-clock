@@ -40,4 +40,14 @@ describe('<ClockLine />', () => {
     expect(line?.getAttribute('y1')).toBeNull();
     expect(line?.getAttribute('y2')).toBe('-80');
   });
+
+  test('rest props do not override the computed stroke-linecap', () => {
+    const props = {
+      'length': 80,
+      'stroke-linecap': 'butt',
+    } as unknown as ClockLineProps;
+    render(() => <ClockLine {...props} />);
+    const line = document.querySelector('line');
+    expect(line?.getAttribute('stroke-linecap')).toBe('round');
+  });
 });

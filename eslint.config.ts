@@ -82,6 +82,7 @@ export default defineConfig(
       'better-tailwindcss/enforce-shorthand-classes': 'error',
       'better-tailwindcss/no-deprecated-classes': 'error',
       'better-tailwindcss/no-duplicate-classes': 'error',
+      'better-tailwindcss/no-unnecessary-whitespace': 'error',
       'curly': ['error', 'multi-or-nest'],
       'local/space-after-control-paren': 'error',
       // TS-only overrides; the `typescript` preset would reset v2-strict severities.

@@ -44,9 +44,9 @@ Changing the query resets the active index to zero and scrolls the listbox to it
 
 ## Focus management
 
-The trigger opens and closes the popup on click. When the popup opens, the search input receives focus through a Svelte action.
+The trigger opens and closes the popup on click. When the popup opens, an effect runs after the popup has been inserted into the document, measures it, and focuses the search input.
 
-The action runs when the input mounts. Svelte actions do not track state changes, so this is suitable for handling the initial focus when the popup is created.
+The effect reads the active index once (via `peek`) so the initial scroll does not re-run whenever the highlighted option changes.
 
 Selecting an option or pressing Escape closes the popup and restores focus to the trigger. Pressing Tab closes the popup without restoring focus, allowing normal tab navigation to continue.
 
