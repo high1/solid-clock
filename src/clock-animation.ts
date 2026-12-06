@@ -1,7 +1,7 @@
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 
 import { hourFraction, minuteFraction } from '#src/common';
-import { type createTime, now, zonedParts } from '#src/time';
+import { type createTime, getNow, zonedParts } from '#src/time';
 
 export const ANIMATION_DURATION = 500;
 
@@ -14,6 +14,7 @@ const DECIMAL_PRECISION = 4;
 export function createClockAnimation(
   time: ReturnType<typeof createTime>,
   duration = ANIMATION_DURATION,
+  clock: () => number = getNow,
 ) {
   const [animationStart, setAnimationStart] = createSignal<number>();
   let hourDelta = 0;
@@ -32,7 +33,7 @@ export function createClockAnimation(
         return;
       }
 
-      const nowValue = untrack(() => now());
+      const nowValue = untrack(() => clock());
       const previousParts = zonedParts(nowValue, previousZone);
       const newParts = zonedParts(nowValue, zone);
       const forward = newParts.offset >= previousParts.offset;
@@ -55,7 +56,7 @@ export function createClockAnimation(
   const progress = createMemo(() => {
     const start = animationStart();
 
-    return start === undefined ? 1 : Math.min((now() - start) / duration, 1);
+    return start === undefined ? 1 : Math.min((clock() - start) / duration, 1);
   });
 
   const eased = createMemo(() => {
