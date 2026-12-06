@@ -49,19 +49,14 @@ jobs:
       - name: Test 🧪
         run: pnpm test
 
-      # getSecondsSinceMidnight reads the wall clock, so the DST handling has
-      # to survive transitions in any region and both hemispheres.
       - name: Test across timezones 🌍
         run: |
           for tz in America/New_York Europe/Berlin Australia/Sydney; do
-            echo "::group::$tz"
-            TZ=$tz VITE_TZ=$tz pnpm vitest run test/time.test.ts
-            echo "::endgroup::"
+            TZ=$tz pnpm vitest run test/time.test.ts
           done
 
       - name: Build 🚧
-        run: |
-          pnpm build
+        run: pnpm build
 
       - name: Upload artifact 📦
         uses: actions/upload-pages-artifact@v5.0.0

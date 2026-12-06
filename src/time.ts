@@ -8,14 +8,6 @@ import {
 } from '#src/common';
 import { filterTimeZones } from '#src/timezone-options';
 
-export const getSecondsSinceMidnight = (date: Date = new Date()) =>
-  toSeconds(
-    date.getHours(),
-    date.getMinutes(),
-    date.getSeconds(),
-    date.getMilliseconds(),
-  );
-
 export const toSeconds = (
   hours: number,
   minutes: number,
@@ -29,7 +21,8 @@ const { now, setNow } = createRoot(() => {
   return { now, setNow };
 });
 
-export { now, setNow };
+// Read-only view of the shared instant; `setNow` stays module-local.
+export const getNow = now;
 
 let subscribers = 0;
 let frame = 0;
@@ -111,20 +104,23 @@ export const zonedParts = (timestamp: number, zone: string) => {
   };
 };
 
-export const createTime = (zone: () => string) => {
-  const clock = createMemo(() => zonedParts(now(), zone()).wallSeconds);
+export const createTime = (
+  zone: () => string,
+  clock: () => number = getNow,
+) => {
+  const wallSeconds = createMemo(() => zonedParts(clock(), zone()).wallSeconds);
   return {
     get hour() {
-      return hourFraction(clock());
+      return hourFraction(wallSeconds());
     },
     get minute() {
-      return minuteFraction(clock());
+      return minuteFraction(wallSeconds());
     },
     get second() {
-      return secondFraction(clock());
+      return secondFraction(wallSeconds());
     },
     get subsecond() {
-      return subsecondFraction(clock());
+      return subsecondFraction(wallSeconds());
     },
     get zone() {
       return zone();

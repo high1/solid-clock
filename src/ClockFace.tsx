@@ -6,10 +6,10 @@ import { Graduations } from '#src/Graduations';
 import { ThemeToggle } from '#src/ThemeToggle';
 import {
   formatTime,
+  getNow,
   getSecondsSinceMidnightIn,
   getTimeZone,
   getTimeZones,
-  now,
   startClock,
 } from '#src/time';
 import { TimezonePicker } from '#src/TimezonePicker';
@@ -22,7 +22,7 @@ export const ClockFace = () => {
   const zones = getTimeZones();
 
   const clock = createMemo(() =>
-    getSecondsSinceMidnightIn(now(), currentZone()));
+    getSecondsSinceMidnightIn(getNow(), currentZone()));
   const time = createMemo(() => formatTime(clock()));
 
   return (

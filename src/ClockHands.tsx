@@ -1,14 +1,17 @@
 import { createMemo } from 'solid-js';
 
-import { createClockAnimation } from '#src/clock-animation';
+import { ANIMATION_DURATION, createClockAnimation } from '#src/clock-animation';
 import { ClockLine as ClockHand } from '#src/ClockLine';
 import { clockHourId, clockMinuteId, clockSecondId, rotate } from '#src/common';
-import { createTime } from '#src/time';
+import { createTime, getNow } from '#src/time';
 import { getTestId } from '#src/utilities';
 
-export const ClockHands = (props: { zone: string }) => {
+export const ClockHands = (props: { clock?: () => number; zone: string }) => {
+  const clock = () => (props.clock ?? getNow)();
   const time = createClockAnimation(
-    createTime(() => props.zone),
+    createTime(() => props.zone, clock),
+    ANIMATION_DURATION,
+    clock,
   );
 
   const subsecond = createMemo(() => rotate(time.subsecond, 0));
