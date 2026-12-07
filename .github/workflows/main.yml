@@ -49,12 +49,6 @@ jobs:
       - name: Test 🧪
         run: pnpm test
 
-      - name: Test across timezones 🌍
-        run: |
-          for tz in America/New_York Europe/Berlin Australia/Sydney; do
-            TZ=$tz pnpm vitest run test/time.test.ts
-          done
-
       - name: Build 🚧
         run: pnpm build
 

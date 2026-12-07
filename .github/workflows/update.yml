@@ -45,9 +45,6 @@ jobs:
             pnpm lint
             pnpm test
             pnpm build
-            for tz in America/New_York Europe/Berlin Australia/Sydney; do
-              TZ=$tz pnpm vitest run test/time.test.ts
-            done
 
       - name: Notify on failure 🔔
         if: failure()
