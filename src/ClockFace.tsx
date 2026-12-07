@@ -1,7 +1,7 @@
 import { createMemo, createSignal, onSettled } from 'solid-js';
 
 import { ClockHands } from '#src/ClockHands';
-import { clockFaceId, clockLiveRegionId } from '#src/common';
+import { clockFaceId, clockLiveRegionId, clockTimezoneId } from '#src/common';
 import { Graduations } from '#src/Graduations';
 import { ThemeToggle } from '#src/ThemeToggle';
 import {
@@ -33,7 +33,7 @@ export const ClockFace = () => {
       <div class="flex items-center justify-between gap-2">
         <TimezonePicker
           class="grow max-inline-100 min-inline-0"
-          id="clock-timezone"
+          id={clockTimezoneId}
           onchange={setCurrentZone}
           value={currentZone()}
           zones={zones}

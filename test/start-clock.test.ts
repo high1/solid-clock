@@ -32,9 +32,7 @@ describe('startClock', () => {
   test('schedules one rAF loop for the first subscriber', () => {
     const stop = start();
 
-    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(
-      1,
-    );
+    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(1);
 
     const before = getNow();
     vi.advanceTimersToNextFrame();
@@ -49,9 +47,7 @@ describe('startClock', () => {
     const stopSecond = start();
     const stopThird = start();
 
-    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(
-      1,
-    );
+    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(1);
 
     stopFirst();
     stopSecond();
@@ -97,9 +93,7 @@ describe('startClock', () => {
     stop();
 
     start()();
-    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(
-      2,
-    );
+    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(2);
   });
 
   test('calling stop more than once does not prevent a later clock from starting', () => {
@@ -109,9 +103,7 @@ describe('startClock', () => {
 
     const stopNext = start();
 
-    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(
-      2,
-    );
+    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(2);
 
     stopNext();
   });

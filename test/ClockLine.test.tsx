@@ -1,13 +1,9 @@
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 import { ClockLine, type ClockLineProps } from '#src/ClockLine';
 import { render } from '#src/testing/render';
 
 describe('<ClockLine />', () => {
-  afterEach(() => {
-    document.body.innerHTML = '';
-  });
-
   test('rest props do not override computed y1/y2', () => {
     const props = {
       graduation: true,

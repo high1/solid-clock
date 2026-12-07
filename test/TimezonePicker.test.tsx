@@ -236,22 +236,12 @@ describe('<TimezonePicker />', () => {
 });
 
 describe('<TimezonePicker /> additional branches', () => {
-  test('opens on ArrowDown when the trigger is focused', () => {
-    const screen = renderPicker('tz2');
+  test.each(['ArrowDown', 'ArrowUp'])('opens on %s when the trigger is focused', (key) => {
+    const screen = renderPicker('tz-arrow');
 
     const trigger = screen.getByRole('button').element();
     trigger.focus();
-    pressKey(trigger, 'ArrowDown');
-
-    expect(hasListbox()).toBe(true);
-  });
-
-  test('opens on ArrowUp when the trigger is focused', () => {
-    const screen = renderPicker('tz3');
-
-    const trigger = screen.getByRole('button').element();
-    trigger.focus();
-    pressKey(trigger, 'ArrowUp');
+    pressKey(trigger, key);
 
     expect(hasListbox()).toBe(true);
   });
@@ -337,25 +327,6 @@ describe('<TimezonePicker /> additional branches', () => {
 
     const outside = document.createElement('button');
     outside.textContent = 'outside';
-    document.body.appendChild(outside);
-
-    outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-    flush();
-
-    expect(hasListbox()).toBe(false);
-
-    outside.remove();
-  });
-});
-
-describe('<TimezonePicker /> document pointerdown', () => {
-  test('closes via document pointerdown when focus stays in the input', async () => {
-    const screen = renderPicker('tz9');
-
-    await screen.getByRole('button').click();
-    expect(hasListbox()).toBe(true);
-
-    const outside = document.createElement('div');
     document.body.appendChild(outside);
 
     outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));

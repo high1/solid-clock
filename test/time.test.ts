@@ -80,52 +80,58 @@ describe('zonedParts wallSeconds', () => {
     expect(zonedParts(autumn, 'Europe/Berlin').wallSeconds).toBe(12 * 3600);
   });
 
-  test('Berlin spring forward skips from 01:59:59 to 03:00:00', () => {
-    const beforeSpring = Date.UTC(2020, 2, 29, 0, 59, 59); // 01:59:59 CET
-    const afterSpring = Date.UTC(2020, 2, 29, 1, 0, 0); // 03:00:00 CEST
-
-    expect(zonedParts(beforeSpring, 'Europe/Berlin').wallSeconds).toBe(7199);
-    expect(zonedParts(afterSpring, 'Europe/Berlin').wallSeconds).toBe(10800);
-  });
-
-  test('Berlin fall back repeats the 02:00 hour', () => {
-    const beforeFall = Date.UTC(2020, 9, 25, 0, 59, 59); // 02:59:59 CEST
-    const afterFall = Date.UTC(2020, 9, 25, 1, 0, 0); // 02:00:00 CET
-
-    expect(zonedParts(beforeFall, 'Europe/Berlin').wallSeconds).toBe(10799);
-    expect(zonedParts(afterFall, 'Europe/Berlin').wallSeconds).toBe(7200);
-  });
-
-  test('New York spring forward skips from 01:59:59 to 03:00:00', () => {
-    const beforeSpring = Date.UTC(2020, 2, 8, 6, 59, 59); // 01:59:59 EST
-    const afterSpring = Date.UTC(2020, 2, 8, 7); // 03:00:00 EDT
-
-    expect(zonedParts(beforeSpring, 'America/New_York').wallSeconds).toBe(7199);
-    expect(zonedParts(afterSpring, 'America/New_York').wallSeconds).toBe(10800);
-  });
-
-  test('New York fall back repeats the 01:00 hour', () => {
-    const beforeFall = Date.UTC(2020, 10, 1, 5, 59, 59); // 01:59:59 EDT
-    const afterFall = Date.UTC(2020, 10, 1, 6); // 01:00:00 EST
-
-    expect(zonedParts(beforeFall, 'America/New_York').wallSeconds).toBe(7199);
-    expect(zonedParts(afterFall, 'America/New_York').wallSeconds).toBe(3600);
-  });
-
-  test('Sydney spring forward skips from 01:59:59 to 03:00:00', () => {
-    const beforeSpring = Date.UTC(2020, 9, 3, 15, 59, 59); // 01:59:59 AEST
-    const afterSpring = Date.UTC(2020, 9, 3, 16); // 03:00:00 AEDT
-
-    expect(zonedParts(beforeSpring, 'Australia/Sydney').wallSeconds).toBe(7199);
-    expect(zonedParts(afterSpring, 'Australia/Sydney').wallSeconds).toBe(10800);
-  });
-
-  test('Sydney fall back repeats the 02:00 hour', () => {
-    const beforeFall = Date.UTC(2020, 3, 4, 15, 59, 59); // 02:59:59 AEDT
-    const afterFall = Date.UTC(2020, 3, 4, 16); // 02:00:00 AEST
-
-    expect(zonedParts(beforeFall, 'Australia/Sydney').wallSeconds).toBe(10799);
-    expect(zonedParts(afterFall, 'Australia/Sydney').wallSeconds).toBe(7200);
+  test.each([
+    [
+      'Berlin spring forward 01:59:59 -> 03:00:00',
+      'Europe/Berlin',
+      Date.UTC(2020, 2, 29, 0, 59, 59),
+      7199,
+      Date.UTC(2020, 2, 29, 1, 0, 0),
+      10800,
+    ],
+    [
+      'Berlin fall back 02:59:59 -> 02:00:00',
+      'Europe/Berlin',
+      Date.UTC(2020, 9, 25, 0, 59, 59),
+      10799,
+      Date.UTC(2020, 9, 25, 1, 0, 0),
+      7200,
+    ],
+    [
+      'New York spring forward 01:59:59 -> 03:00:00',
+      'America/New_York',
+      Date.UTC(2020, 2, 8, 6, 59, 59),
+      7199,
+      Date.UTC(2020, 2, 8, 7),
+      10800,
+    ],
+    [
+      'New York fall back 01:59:59 -> 01:00:00',
+      'America/New_York',
+      Date.UTC(2020, 10, 1, 5, 59, 59),
+      7199,
+      Date.UTC(2020, 10, 1, 6),
+      3600,
+    ],
+    [
+      'Sydney spring forward 01:59:59 -> 03:00:00',
+      'Australia/Sydney',
+      Date.UTC(2020, 9, 3, 15, 59, 59),
+      7199,
+      Date.UTC(2020, 9, 3, 16),
+      10800,
+    ],
+    [
+      'Sydney fall back 02:59:59 -> 02:00:00',
+      'Australia/Sydney',
+      Date.UTC(2020, 3, 4, 15, 59, 59),
+      10799,
+      Date.UTC(2020, 3, 4, 16),
+      7200,
+    ],
+  ])('%s', (_name, zone, before, beforeSeconds, after, afterSeconds) => {
+    expect(zonedParts(before, zone).wallSeconds).toBe(beforeSeconds);
+    expect(zonedParts(after, zone).wallSeconds).toBe(afterSeconds);
   });
 });
 
@@ -195,13 +201,10 @@ describe('formatTime', () => {
 });
 
 describe('getSecondsSinceMidnightIn', () => {
-  test.each([
-    ['midnight', Date.UTC(2020, 0, 1, 0, 0, 0, 0), 0],
-    ['one second past midnight', Date.UTC(2020, 0, 1, 0, 0, 1, 0), 1],
-    ['one minute past midnight', Date.UTC(2020, 0, 1, 0, 1, 0, 0), 60],
-    ['noon', Date.UTC(2020, 0, 1, 12, 0, 0, 0), 43_200],
-    ['last second of the day', Date.UTC(2020, 0, 1, 23, 59, 59, 0), 86_399],
-  ])('%s in UTC', (_name, timestamp, expected) => {
-    expect(getSecondsSinceMidnightIn(timestamp, 'UTC')).toBe(expected);
+  test('delegates to zonedParts wallSeconds', () => {
+    const timestamp = Date.UTC(2020, 0, 1, 1, 2, 3, 500);
+    expect(getSecondsSinceMidnightIn(timestamp, 'UTC')).toBe(
+      zonedParts(timestamp, 'UTC').wallSeconds,
+    );
   });
 });

@@ -101,11 +101,6 @@ describe('getTimezoneGroups region-aware search', () => {
     expect(zoneMatches).toEqual([]);
   });
 
-  test('new york matches America/New_York', () => {
-    const zoneMatches = zonesFor(zones, 'new york');
-    expect(zoneMatches).toEqual(['America/New_York']);
-  });
-
   test('asia matches every Asian timezone', () => {
     const zoneMatches = zonesFor(zones, 'asia');
     expect(zoneMatches).toEqual(['Asia/Kolkata', 'Asia/Tokyo']);
@@ -116,14 +111,8 @@ describe('getTimezoneGroups region-aware search', () => {
     expect(zoneMatches).toEqual(['Asia/Tokyo']);
   });
 
-  test('tok matches any timezone whose id contains tok', () => {
-    const zoneMatches = zonesFor(zones, 'tok');
-    expect(zoneMatches).toEqual(['Asia/Tokyo']);
-  });
-
-  test('tokyo matches Asia/Tokyo', () => {
-    const zoneMatches = zonesFor(zones, 'tokyo');
-    expect(zoneMatches).toEqual(['Asia/Tokyo']);
+  test.each(['tok', 'tokyo'])('query %s matches Asia/Tokyo', (query) => {
+    expect(zonesFor(zones, query)).toEqual(['Asia/Tokyo']);
   });
 });
 

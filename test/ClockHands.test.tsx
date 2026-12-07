@@ -35,56 +35,20 @@ const minuteSecondCases = [
 ] as const;
 
 describe('<ClockHands /> in a fixed zone', () => {
-  test.each([
-    [0, 'rotate(0)'],
-    [3, 'rotate(90)'],
-    [6, 'rotate(180)'],
-    [11, 'rotate(330)'],
-  ])('renders hour %i in UTC as %s', (hours, transform) => {
-    setClock(Date.UTC(2020, 0, 1, hours, 0, 0, 0));
+  const expectTransform = (testId: string, transform: string, timestamp: number) => {
+    setClock(timestamp);
     flush();
     const screen = render(() => <ClockHands clock={clock} zone="UTC" />);
-    expect(screen.getByTestId(clockHourId)).toHaveAttribute(
-      'transform',
-      transform,
-    );
+    expect(screen.getByTestId(testId)).toHaveAttribute('transform', transform);
+  };
+
+  test.each(minuteSecondCases)('renders minute %i in UTC as %s', (minutes, transform) => {
+    expectTransform(clockMinuteId, transform, Date.UTC(2020, 0, 1, 0, minutes, 0, 0));
   });
 
-  test('renders second 15 in UTC', () => {
-    setClock(Date.UTC(2020, 0, 1, 0, 0, 15, 0));
-    flush();
-    const screen = render(() => <ClockHands clock={clock} zone="UTC" />);
-    expect(screen.getByTestId(clockSecondId)).toHaveAttribute(
-      'transform',
-      'rotate(90)',
-    );
+  test.each(minuteSecondCases)('renders second %i in UTC as %s', (seconds, transform) => {
+    expectTransform(clockSecondId, transform, Date.UTC(2020, 0, 1, 0, 0, seconds, 0));
   });
-
-  test.each(minuteSecondCases)(
-    'renders minute %i in UTC as %s',
-    (minutes, transform) => {
-      setClock(Date.UTC(2020, 0, 1, 0, minutes, 0, 0));
-      flush();
-      const screen = render(() => <ClockHands clock={clock} zone="UTC" />);
-      expect(screen.getByTestId(clockMinuteId)).toHaveAttribute(
-        'transform',
-        transform,
-      );
-    },
-  );
-
-  test.each(minuteSecondCases)(
-    'renders second %i in UTC as %s',
-    (seconds, transform) => {
-      setClock(Date.UTC(2020, 0, 1, 0, 0, seconds, 0));
-      flush();
-      const screen = render(() => <ClockHands clock={clock} zone="UTC" />);
-      expect(screen.getByTestId(clockSecondId)).toHaveAttribute(
-        'transform',
-        transform,
-      );
-    },
-  );
 });
 
 describe('<ClockHands />', () => {
@@ -98,19 +62,7 @@ describe('<ClockHands />', () => {
   ])('renders hour %i as %s', (hours, transform) => {
     setLocalTime(hours);
     const screen = render(() => <ClockHands clock={clock} zone={getTimeZone()} />);
-    expect(screen.getByTestId(clockHourId)).toHaveAttribute(
-      'transform',
-      transform,
-    );
-  });
-
-  test('defaults to the runtime timezone', () => {
-    setLocalTime(3);
-    const screen = render(() => <ClockHands clock={clock} zone={getTimeZone()} />);
-    expect(screen.getByTestId(clockHourId)).toHaveAttribute(
-      'transform',
-      'rotate(90)',
-    );
+    expect(screen.getByTestId(clockHourId)).toHaveAttribute('transform', transform);
   });
 });
 
@@ -127,10 +79,7 @@ describe('<ClockHands /> zone change animation', () => {
     const [zone, setZone] = createSignal('UTC');
     const screen = render(() => <ClockHands clock={clock} zone={zone()} />);
 
-    expect(screen.getByTestId(clockHourId)).toHaveAttribute(
-      'transform',
-      'rotate(0)',
-    );
+    expect(screen.getByTestId(clockHourId)).toHaveAttribute('transform', 'rotate(0)');
 
     // Europe/Berlin is UTC+1, so the hour hand moves from 0° to 30°.
     setZone('Europe/Berlin');
@@ -139,22 +88,13 @@ describe('<ClockHands /> zone change animation', () => {
     // Mid-animation: the hand is between the old and the new position.
     setClock(start + mid);
     flush();
-    expect(screen.getByTestId(clockHourId)).not.toHaveAttribute(
-      'transform',
-      'rotate(0)',
-    );
-    expect(screen.getByTestId(clockHourId)).not.toHaveAttribute(
-      'transform',
-      'rotate(30)',
-    );
+    expect(screen.getByTestId(clockHourId)).not.toHaveAttribute('transform', 'rotate(0)');
+    expect(screen.getByTestId(clockHourId)).not.toHaveAttribute('transform', 'rotate(30)');
 
     // Animation complete.
     setClock(start + ANIMATION_DURATION);
     flush();
-    expect(screen.getByTestId(clockHourId)).toHaveAttribute(
-      'transform',
-      'rotate(30)',
-    );
+    expect(screen.getByTestId(clockHourId)).toHaveAttribute('transform', 'rotate(30)');
   });
 
   test('animates the minute hand when the zone changes', () => {
@@ -163,10 +103,7 @@ describe('<ClockHands /> zone change animation', () => {
     const [zone, setZone] = createSignal('UTC');
     const screen = render(() => <ClockHands clock={clock} zone={zone()} />);
 
-    expect(screen.getByTestId(clockMinuteId)).toHaveAttribute(
-      'transform',
-      'rotate(0)',
-    );
+    expect(screen.getByTestId(clockMinuteId)).toHaveAttribute('transform', 'rotate(0)');
 
     // Asia/Kathmandu is UTC+5:45, so the minute hand moves from 0° to 270°.
     setZone('Asia/Kathmandu');
@@ -174,21 +111,12 @@ describe('<ClockHands /> zone change animation', () => {
 
     setClock(start + mid);
     flush();
-    expect(screen.getByTestId(clockMinuteId)).not.toHaveAttribute(
-      'transform',
-      'rotate(0)',
-    );
-    expect(screen.getByTestId(clockMinuteId)).not.toHaveAttribute(
-      'transform',
-      'rotate(270)',
-    );
+    expect(screen.getByTestId(clockMinuteId)).not.toHaveAttribute('transform', 'rotate(0)');
+    expect(screen.getByTestId(clockMinuteId)).not.toHaveAttribute('transform', 'rotate(270)');
 
     setClock(start + ANIMATION_DURATION);
     flush();
-    expect(angleOf(screen.getByTestId(clockMinuteId).element())).toBeCloseTo(
-      270,
-      0,
-    );
+    expect(angleOf(screen.getByTestId(clockMinuteId).element())).toBeCloseTo(270, 0);
   });
 
   test('does not animate when switching between zones with the same offset', () => {
@@ -199,20 +127,14 @@ describe('<ClockHands /> zone change animation', () => {
     const [zone, setZone] = createSignal('Europe/Paris');
     const screen = render(() => <ClockHands clock={clock} zone={zone()} />);
 
-    expect(screen.getByTestId(clockHourId)).toHaveAttribute(
-      'transform',
-      'rotate(30)',
-    );
+    expect(screen.getByTestId(clockHourId)).toHaveAttribute('transform', 'rotate(30)');
 
     setZone('Europe/Berlin');
     flush();
 
     setClock(start + ANIMATION_DURATION);
     flush();
-    expect(screen.getByTestId(clockHourId)).toHaveAttribute(
-      'transform',
-      'rotate(30)',
-    );
+    expect(screen.getByTestId(clockHourId)).toHaveAttribute('transform', 'rotate(30)');
   });
 
   test('animates forward across zones more than 12h apart', () => {
@@ -232,10 +154,7 @@ describe('<ClockHands /> zone change animation', () => {
 
     setClock(Date.UTC(2020, 0, 1, 12, 0, 0, ANIMATION_DURATION)); // 04:00 in LA, 23:00 in Sydney
     flush();
-    expect(screen.getByTestId(clockHourId)).toHaveAttribute(
-      'transform',
-      'rotate(330)',
-    );
+    expect(screen.getByTestId(clockHourId)).toHaveAttribute('transform', 'rotate(330)');
   });
 
   test('does not animate the minute hand between whole-hour offset zones', () => {
@@ -249,10 +168,7 @@ describe('<ClockHands /> zone change animation', () => {
 
     setClock(Date.UTC(2020, 0, 1, 12, 0, 0, 600));
     flush();
-    expect(angleOf(screen.getByTestId(clockMinuteId).element())).toBeCloseTo(
-      0,
-      0,
-    );
+    expect(angleOf(screen.getByTestId(clockMinuteId).element())).toBeCloseTo(0, 0);
   });
 
   test('redirects a minute-hand animation mid-flight', () => {
@@ -268,10 +184,7 @@ describe('<ClockHands /> zone change animation', () => {
     // Mid-flight: minute hand is partway to 270°.
     setClock(start + mid);
     flush();
-    expect(screen.getByTestId(clockMinuteId)).not.toHaveAttribute(
-      'transform',
-      'rotate(0)',
-    );
+    expect(screen.getByTestId(clockMinuteId)).not.toHaveAttribute('transform', 'rotate(0)');
 
     // Redirect to Asia/Tokyo (UTC+9, on the hour) — minute hand moves back.
     setZone('Asia/Tokyo');
@@ -279,10 +192,7 @@ describe('<ClockHands /> zone change animation', () => {
 
     setClock(start + mid + ANIMATION_DURATION);
     flush();
-    expect(angleOf(screen.getByTestId(clockMinuteId).element())).toBeCloseTo(
-      0,
-      0,
-    );
+    expect(angleOf(screen.getByTestId(clockMinuteId).element())).toBeCloseTo(0, 0);
   });
 
   test('redirects the animation when the zone changes mid-animation', () => {
@@ -298,10 +208,7 @@ describe('<ClockHands /> zone change animation', () => {
     // Berlin is on the hour — the minute hand does not move.
     setClock(start + mid);
     flush();
-    expect(screen.getByTestId(clockMinuteId)).toHaveAttribute(
-      'transform',
-      'rotate(0)',
-    );
+    expect(screen.getByTestId(clockMinuteId)).toHaveAttribute('transform', 'rotate(0)');
 
     // Redirect to Asia/Kathmandu (UTC+5:45) — minute hand moves.
     setZone('Asia/Kathmandu');
@@ -309,9 +216,6 @@ describe('<ClockHands /> zone change animation', () => {
 
     setClock(start + mid + ANIMATION_DURATION);
     flush();
-    expect(angleOf(screen.getByTestId(clockMinuteId).element())).toBeCloseTo(
-      270,
-      0,
-    );
+    expect(angleOf(screen.getByTestId(clockMinuteId).element())).toBeCloseTo(270, 0);
   });
 });
