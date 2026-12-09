@@ -144,6 +144,15 @@ describe('<ThemeToggle />', () => {
     );
   });
 
+  test('writes a theme override when the toggled theme differs from the system preference', async () => {
+    localStorage.removeItem('theme');
+    const screen = render(() => <ThemeToggle />);
+
+    await screen.getByRole('button').click();
+
+    expect(localStorage.getItem('theme')).not.toBeNull();
+  });
+
   test('writes a light override when toggling to a light theme while the system prefers dark', async () => {
     const { restore } = mockMediaQuery(true);
 
