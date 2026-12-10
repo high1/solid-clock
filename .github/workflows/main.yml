@@ -59,6 +59,17 @@ jobs:
           name: github-pages-${{ github.run_attempt }}
           path: dist
 
+      - name: Wait for artifact propagation ⏳
+        if: github.ref == 'refs/heads/main'
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          until [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT_NAME" --jq '.total_count // 0')" -gt 0 ]; do
+            sleep 2
+          done
+
       - name: Deploy to GitHub Pages 🚀
         uses: actions/deploy-pages@v5.0.1
         if: github.ref == 'refs/heads/main'
