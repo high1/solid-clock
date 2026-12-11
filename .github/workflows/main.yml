@@ -12,15 +12,13 @@ env:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   cancel-in-progress: true
   group: build-${{ github.ref }}
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -59,19 +57,19 @@ jobs:
           name: github-pages-${{ github.run_attempt }}
           path: dist
 
-      - name: Wait for artifact propagation ⏳
-        if: github.ref == 'refs/heads/main'
-        timeout-minutes: 1
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
-        run: |
-          until [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT_NAME" --jq '.total_count // 0')" -gt 0 ]; do
-            sleep 2
-          done
-
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages 🚀
+        id: deployment
         uses: actions/deploy-pages@v5.0.1
-        if: github.ref == 'refs/heads/main'
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
