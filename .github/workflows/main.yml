@@ -13,13 +13,12 @@ env:
 permissions:
   contents: read
 
-concurrency:
-  cancel-in-progress: true
-  group: build-${{ github.ref }}
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    concurrency:
+      group: build-${{ github.ref }}
+      cancel-in-progress: true
 
     steps:
       - name: Checkout 🛎️
@@ -61,12 +60,15 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-slim
+    concurrency:
+      group: deploy-${{ github.ref }}
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Deploy to GitHub Pages 🚀
         id: deployment
